@@ -4,6 +4,11 @@ tokenizers>=0.13.0
 pdfplumber>=0.9.0
 tqdm>=4.65.0
 
+# API Service
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+
 # For file handling and OCR
 pytesseract>=0.3.10  # For OCR on images/scanned PDFs
 pdf2image>=1.16.0  # Convert PDF pages to images for OCR
@@ -16,3 +21,19 @@ GPUtil>=1.4.0  # For GPU utilization %
 
 # Optional: For Bangla language support (if your files have Bangla text)
 bnlp-toolkit>=1.0.0  # Uncomment if needed
+
+PyMuPDF>=1.23.0
+
+# For YouTube transcription
+youtube-transcript-api>=0.6.1
+yt-dlp>=2023.11.0  # Better than pytube for downloading
+pytube>=15.0.0  # Fallback option
+
+# For Whisper and WhisperX
+openai-whisper>=20231117
+git+https://github.com/m-bain/whisperx.git
+
+# For loading .env file
+python-dotenv>=1.0.0
+
+yt-dlp>=2023.11.0

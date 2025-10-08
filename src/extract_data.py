@@ -21,17 +21,42 @@ def extract_text_from_files(input_folder, output_file):
             ext = os.path.splitext(filename)[1].lower()
             
             if ext == '.pdf':
-                # Try text extraction first
+                # Check if text extraction contains CID codes (corrupted)
+                print(f"Extracting PDF: {filename}...")
+                text_extracted = False
+                
                 with pdfplumber.open(file_path) as pdf:
                     page_texts = [page.extract_text() for page in pdf.pages if page.extract_text()]
-                    if page_texts and any(page_texts):  # Check if any text was extracted
-                        all_text += "\n\n".join(page_texts) + "\n\n"
-                    else:
-                        # Fallback to OCR with Bangla
-                        print(f"Using OCR for scanned PDF: {filename}")
-                        images = convert_from_path(file_path)
-                        for img in images:
-                            all_text += pytesseract.image_to_string(img, lang='ben') + "\n\n"
+                    if page_texts:
+                        sample_text = "".join(page_texts[:2])  # Check first 2 pages
+                        # Check for CID codes or excessive corruption
+                        if 'cid:' not in sample_text.lower() and '(cid' not in sample_text.lower():
+                            all_text += "\n\n".join(page_texts) + "\n\n"
+                            text_extracted = True
+                            print(f"  ✓ Text extraction successful")
+                
+                # Use OCR if text extraction failed or was corrupted
+                if not text_extracted:
+                    print(f"  ⚠ Text corrupted, using OCR with Bangla+English...")
+                    try:
+                        # Try with poppler_path if on Windows
+                        poppler_path = r"C:\Program Files\poppler\Library\bin"
+                        if os.path.exists(poppler_path):
+                            images = convert_from_path(file_path, dpi=300, poppler_path=poppler_path)
+                        else:
+                            # Try without path (assumes poppler in PATH)
+                            images = convert_from_path(file_path, dpi=300)
+                        
+                        for i, img in enumerate(images):
+                            print(f"    Processing page {i+1}/{len(images)}...")
+                            # Use both Bangla and English OCR
+                            all_text += pytesseract.image_to_string(img, lang='ben+eng') + "\n\n"
+                        print(f"  ✓ OCR extraction complete")
+                    except Exception as ocr_error:
+                        print(f"  ❌ OCR failed: {ocr_error}")
+                        print(f"  💡 Install Poppler: https://github.com/oschwartz10612/poppler-windows/releases/")
+                        print(f"     Extract to: C:\\Program Files\\poppler\\")
+                        raise
             
             elif ext == '.txt':
                 with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
@@ -42,8 +67,10 @@ def extract_text_from_files(input_folder, output_file):
                 all_text += "\n\n".join([para.text for para in doc.paragraphs]) + "\n\n"
             
             elif ext in ['.jpg', '.jpeg', '.png', '.gif', '.bmp']:
+                print(f"Using OCR for image: {filename}")
                 img = Image.open(file_path)
-                all_text += pytesseract.image_to_string(img, lang='ben') + "\n\n"
+                # Use both Bangla and English for better results
+                all_text += pytesseract.image_to_string(img, lang='ben+eng') + "\n\n"
             
         except Exception as e:
             print(f"Error extracting {filename}: {e}")

@@ -19,11 +19,15 @@ Testing Workflow
 
 python run.py --stage extract --device cpu
 # Check data/raw_text.txt
+
 python run.py --stage clean --device cpu
 # Check data/cleaned_text.txt
+
 python run.py --stage tokenize --device cpu
 # Check models/bangladesh_tokenizer.json exists
+
 python run.py --stage train --device cpu --epochs 2
 # Check models/small_bangladesh_llm.pth exists, monitor metrics
+
 python run.py --stage infer --device cpu --prompt "Bangladesh's independence was"
 # Check generated text in console
