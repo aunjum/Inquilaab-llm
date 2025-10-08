@@ -1,0 +1,29 @@
+# 1. Extract text (after placing PDFs in data/pdfs/)
+python src/extract_data.py
+
+# 2. Clean text
+python src/clean_data.py
+
+# 3. Train tokenizer
+python src/train_tokenizer.py
+
+# 4. Train model (this takes time!)
+python src/train.py
+
+# 5. Test inference
+python src/inference.py
+
+
+
+Testing Workflow
+
+python run.py --stage extract --device cpu
+# Check data/raw_text.txt
+python run.py --stage clean --device cpu
+# Check data/cleaned_text.txt
+python run.py --stage tokenize --device cpu
+# Check models/bangladesh_tokenizer.json exists
+python run.py --stage train --device cpu --epochs 2
+# Check models/small_bangladesh_llm.pth exists, monitor metrics
+python run.py --stage infer --device cpu --prompt "Bangladesh's independence was"
+# Check generated text in console

@@ -1,0 +1,18 @@
+# Core libraries for the project
+torch>=2.0.0
+tokenizers>=0.13.0
+pdfplumber>=0.9.0
+tqdm>=4.65.0
+
+# For file handling and OCR
+pytesseract>=0.3.10  # For OCR on images/scanned PDFs
+pdf2image>=1.16.0  # Convert PDF pages to images for OCR
+python-docx>=0.8.11  # For DOC/DOCX extraction
+Pillow>=9.0.0  # Required for image processing with pytesseract/pdf2image
+
+# For metrics monitoring
+psutil>=5.9.0
+GPUtil>=1.4.0  # For GPU utilization %
+
+# Optional: For Bangla language support (if your files have Bangla text)
+bnlp-toolkit>=1.0.0  # Uncomment if needed
